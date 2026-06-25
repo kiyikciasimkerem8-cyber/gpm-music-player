@@ -2,27 +2,34 @@ package com.gpmusicplayer;
 
 import android.media.MediaPlayer;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+
 import com.sothree.slidinguppanel.SlidingUpPanelLayout;
+import com.squareup.picasso.Picasso;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import com.squareup.picasso.Picasso;
 
 public class MainActivity extends AppCompatActivity {
     
     private SlidingUpPanelLayout mLayout;
     private ImageButton playButton, pauseButton, playMainButton, pauseMainButton;
-    private TextView songTitle, artistName;
+    private ImageButton likeButton, dislikeButton, repeatBtn, shuffleBtn, prevBtn, nextBtn;
+    private TextView songTitle, artistName, startTime, endTime;
     private ImageView albumArt;
+    private SeekBar seekBar;
     private MediaPlayer mediaPlayer;
     private ApiInterface apiInterface;
     private Song currentSong;
+    private Handler handler = new Handler();
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
         
         loadTrendingSongs();
         setupListeners();
+        setupMediaPlayerListeners();
     }
     
     private void initializeViews() {
@@ -43,9 +51,14 @@ public class MainActivity extends AppCompatActivity {
         pauseButton = findViewById(R.id.pause_button);
         playMainButton = findViewById(R.id.play_button_main);
         pauseMainButton = findViewById(R.id.pause_button_main);
+        likeButton = findViewById(R.id.imageButton2);
+        dislikeButton = findViewById(R.id.button);
         songTitle = findViewById(R.id.songs_title);
         artistName = findViewById(R.id.songs_artist_name);
         albumArt = findViewById(R.id.songs_cover_one);
+        startTime = findViewById(R.id.StartTime);
+        endTime = findViewById(R.id.endTime);
+        seekBar = findViewById(R.id.seekBar3);
     }
     
     private void setupListeners() {
@@ -53,6 +66,27 @@ public class MainActivity extends AppCompatActivity {
         pauseButton.setOnClickListener(v -> pauseSong());
         playMainButton.setOnClickListener(v -> playSong());
         pauseMainButton.setOnClickListener(v -> pauseSong());
+        likeButton.setOnClickListener(v -> likeSong());
+        dislikeButton.setOnClickListener(v -> dislikeSong());
+        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser && mediaPlayer != null) {
+                    mediaPlayer.seekTo(progress * 1000);
+                }
+            }
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+    }
+    
+    private void setupMediaPlayerListeners() {
+        mediaPlayer.setOnCompletionListener(mp -> {
+            pauseSong();
+            loadNextSong();
+        });
     }
     
     private void loadTrendingSongs() {
@@ -62,6 +96,7 @@ public class MainActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null && !response.body().data.isEmpty()) {
                     currentSong = response.body().data.get(0);
                     updateUI(currentSong);
+                    Toast.makeText(MainActivity.this, "🎵 " + currentSong.title, Toast.LENGTH_SHORT).show();
                 }
             }
             
@@ -72,11 +107,32 @@ public class MainActivity extends AppCompatActivity {
         });
     }
     
+    private void loadNextSong() {
+        apiInterface.getTrendingSongs().enqueue(new Callback<TrendingResponse>() {
+            @Override
+            public void onResponse(Call<TrendingResponse> call, Response<TrendingResponse> response) {
+                if (response.isSuccessful() && response.body() != null && !response.body().data.isEmpty()) {
+                    currentSong = response.body().data.get((int)(Math.random() * response.body().data.size()));
+                    updateUI(currentSong);
+                    playSong();
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<TrendingResponse> call, Throwable t) {}
+        });
+    }
+    
     private void updateUI(Song song) {
         songTitle.setText(song.title);
         artistName.setText(song.artist);
+        endTime.setText(formatTime(song.duration));
+        seekBar.setMax(song.duration);
+        
         if (song.thumbnail != null && !song.thumbnail.isEmpty()) {
-            Picasso.get().load(song.thumbnail).into(albumArt);
+            Picasso.get()
+                    .load(song.thumbnail)
+                    .into(albumArt);
         }
     }
     
@@ -116,10 +172,10 @@ public class MainActivity extends AppCompatActivity {
             mediaPlayer.prepareAsync();
             mediaPlayer.setOnPreparedListener(mp -> {
                 mp.start();
-                Toast.makeText(MainActivity.this, "Now Playing: " + currentSong.title, Toast.LENGTH_SHORT).show();
+                startSeekBarUpdater();
             });
             mediaPlayer.setOnErrorListener((mp, what, extra) -> {
-                Toast.makeText(MainActivity.this, "Playback error", Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, "Playback error: " + what, Toast.LENGTH_SHORT).show();
                 return true;
             });
         } catch (Exception e) {
@@ -127,15 +183,45 @@ public class MainActivity extends AppCompatActivity {
         }
     }
     
+    private void startSeekBarUpdater() {
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+                    int currentPosition = mediaPlayer.getCurrentPosition() / 1000;
+                    seekBar.setProgress(currentPosition);
+                    startTime.setText(formatTime(currentPosition));
+                    handler.postDelayed(this, 1000);
+                }
+            }
+        }, 0);
+    }
+    
     private void pauseSong() {
         if (mediaPlayer != null && mediaPlayer.isPlaying()) {
             mediaPlayer.pause();
-            Toast.makeText(this, "Paused", Toast.LENGTH_SHORT).show();
         }
+        handler.removeCallbacksAndMessages(null);
         playButton.setVisibility(View.VISIBLE);
         pauseButton.setVisibility(View.GONE);
         playMainButton.setVisibility(View.VISIBLE);
         pauseMainButton.setVisibility(View.GONE);
+    }
+    
+    private void likeSong() {
+        likeButton.setVisibility(View.GONE);
+        Toast.makeText(this, "❤️ Liked: " + currentSong.title, Toast.LENGTH_SHORT).show();
+    }
+    
+    private void dislikeSong() {
+        dislikeButton.setVisibility(View.GONE);
+        Toast.makeText(this, "👎 Disliked: " + currentSong.title, Toast.LENGTH_SHORT).show();
+    }
+    
+    private String formatTime(int seconds) {
+        int minutes = seconds / 60;
+        int secs = seconds % 60;
+        return String.format("%d:%02d", minutes, secs);
     }
     
     @Override

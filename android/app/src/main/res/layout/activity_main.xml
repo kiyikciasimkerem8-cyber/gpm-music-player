@@ -9,44 +9,46 @@
     app:umanoPanelHeight="70dp"
     app:umanoShadowHeight="5dp">
 
-    <!-- Main Content Area -->
+    <!-- Main Content -->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#F5F5F5">
         <TextView
             android:layout_centerInParent="true"
-            android:text="🎵 GPM Music Player"
-            android:textSize="28sp"
+            android:text="🎵 GPM Music"
+            android:textSize="32sp"
             android:textStyle="bold"
             android:textColor="#333"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
     </RelativeLayout>
 
-    <!-- Player Panel (Slides Up) -->
+    <!-- Player Panel -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:background="#FFFFFF">
         
-        <!-- Album Art -->
+        <!-- Album Art Background -->
         <ImageView
             android:id="@+id/songs_cover"
             android:src="@drawable/ic_launcher_foreground"
             android:layout_width="match_parent"
-            android:layout_height="300dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:scaleType="centerCrop"
             android:contentDescription="Album Art" />
         
-        <!-- Mini Player (When Collapsed) -->
+        <!-- Mini Player Bar -->
         <LinearLayout
+            android:id="@+id/toolbar_layout"
             android:layout_width="match_parent"
             android:layout_height="70dp"
             android:orientation="horizontal"
-            android:background="#FFFFFF"
-            android:gravity="center_vertical"
+            android:background="@color/backgroundColor"
+            android:gravity="center"
             android:padding="10dp">
             
             <ImageView
@@ -54,6 +56,7 @@
                 android:src="@drawable/ic_launcher_foreground"
                 android:layout_width="50dp"
                 android:layout_height="50dp"
+                android:layout_margin="10dp"
                 android:contentDescription="Song Cover" />
             
             <LinearLayout
@@ -61,16 +64,16 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:gravity="center_vertical"
-                android:layout_marginHorizontal="10dp">
+                android:gravity="center"
+                android:layout_marginHorizontal="8dp">
                 
                 <TextView
                     android:id="@+id/songs_title"
                     android:text="Loading..."
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="#000"
-                    android:maxLines="1"
+                    android:textColor="@color/tectColor"
+                    android:lines="1"
                     android:ellipsize="end"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
@@ -78,9 +81,9 @@
                 <TextView
                     android:id="@+id/songs_artist_name"
                     android:text="Loading..."
-                    android:textSize="12sp"
+                    android:textSize="14sp"
                     android:textColor="#666"
-                    android:maxLines="1"
+                    android:lines="1"
                     android:ellipsize="end"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
@@ -106,60 +109,130 @@
                 android:layout_height="50dp" />
         </LinearLayout>
         
-        <!-- Controls (When Expanded) -->
+        <!-- Shuffle & Repeat Buttons -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="vertical"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="space-between"
+            android:padding="16dp">
+            
+            <ImageButton
+                android:id="@+id/shuffle_btn"
+                android:src="@drawable/ic_launcher_foreground"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:scaleType="centerInside"
+                android:contentDescription="Shuffle"
+                android:layout_width="25dp"
+                android:layout_height="25dp" />
+            
+            <Space android:layout_width="0dp" android:layout_height="25dp" android:layout_weight="1" />
+            
+            <ImageButton
+                android:id="@+id/repeat_btn"
+                android:src="@drawable/ic_launcher_foreground"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:scaleType="centerInside"
+                android:contentDescription="Repeat"
+                android:layout_width="25dp"
+                android:layout_height="25dp" />
+        </LinearLayout>
+        
+        <!-- SeekBar -->
+        <SeekBar
+            android:id="@+id/seekBar3"
+            android:layout_width="match_parent"
+            android:layout_height="24dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginVertical="8dp" />
+        
+        <!-- Time Display -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="space-between"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="4dp">
+            
+            <TextView
+                android:id="@+id/StartTime"
+                android:text="0:00"
+                android:textColor="@color/songTimerColor"
+                android:textSize="12sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+            
+            <TextView
+                android:id="@+id/endTime"
+                android:text="0:00"
+                android:textColor="@color/songTimerColor"
+                android:textSize="12sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+        
+        <!-- Like & Dislike Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="space-between"
+            android:padding="12dp">
+            
+            <ImageButton
+                android:id="@+id/imageButton2"
+                android:src="@drawable/ic_launcher_foreground"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:scaleType="centerCrop"
+                android:contentDescription="Like"
+                android:padding="15dp"
+                android:layout_width="55dp"
+                android:layout_height="55dp" />
+            
+            <Space android:layout_width="0dp" android:layout_height="55dp" android:layout_weight="1" />
+            
+            <ImageButton
+                android:id="@+id/button"
+                android:src="@drawable/ic_launcher_foreground"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:scaleType="centerCrop"
+                android:contentDescription="Dislike"
+                android:padding="15dp"
+                android:layout_width="55dp"
+                android:layout_height="55dp" />
+        </LinearLayout>
+        
+        <!-- Main Play Controls -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:orientation="horizontal"
             android:gravity="center"
-            android:padding="20dp">
+            android:padding="16dp">
+            
+            <ImageButton
+                android:id="@+id/prev_btn"
+                android:src="@drawable/ic_launcher_foreground"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:scaleType="fitCenter"
+                android:contentDescription="Previous"
+                android:padding="15dp"
+                android:layout_width="55dp"
+                android:layout_height="55dp" />
             
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:id="@+id/linearLayout5"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
                 android:gravity="center"
-                android:layout_marginBottom="30dp">
-                
-                <ImageButton
-                    android:src="@drawable/ic_launcher_foreground"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:scaleType="centerInside"
-                    android:contentDescription="Shuffle"
-                    android:layout_width="50dp"
-                    android:layout_height="50dp" />
-                
-                <Space android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1" />
-                
-                <ImageButton
-                    android:src="@drawable/ic_launcher_foreground"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:scaleType="centerInside"
-                    android:contentDescription="Repeat"
-                    android:layout_width="50dp"
-                    android:layout_height="50dp" />
-            </LinearLayout>
-            
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center">
-                
-                <ImageButton
-                    android:src="@drawable/ic_launcher_foreground"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:scaleType="centerInside"
-                    android:contentDescription="Previous"
-                    android:layout_width="55dp"
-                    android:layout_height="55dp" />
+                android:layout_marginHorizontal="16dp">
                 
                 <ImageButton
                     android:id="@+id/play_button_main"
                     android:src="@drawable/ic_launcher_foreground"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:scaleType="centerInside"
+                    android:scaleType="centerCrop"
                     android:contentDescription="Play Main"
                     android:layout_width="70dp"
                     android:layout_height="70dp" />
@@ -169,19 +242,21 @@
                     android:visibility="gone"
                     android:src="@drawable/ic_launcher_foreground"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:scaleType="centerInside"
+                    android:scaleType="centerCrop"
                     android:contentDescription="Pause Main"
                     android:layout_width="70dp"
                     android:layout_height="70dp" />
-                
-                <ImageButton
-                    android:src="@drawable/ic_launcher_foreground"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:scaleType="centerInside"
-                    android:contentDescription="Next"
-                    android:layout_width="55dp"
-                    android:layout_height="55dp" />
             </LinearLayout>
+            
+            <ImageButton
+                android:id="@+id/next_btn"
+                android:src="@drawable/ic_launcher_foreground"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:scaleType="fitCenter"
+                android:contentDescription="Next"
+                android:padding="15dp"
+                android:layout_width="55dp"
+                android:layout_height="55dp" />
         </LinearLayout>
     </LinearLayout>
 
